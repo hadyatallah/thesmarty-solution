@@ -26,7 +26,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         candidate = (ROOT / urlsplit(self.path).path.lstrip("/")).resolve()
         if not candidate.is_relative_to(ROOT) or candidate.suffix.lower() not in {
-            ".html", ".js", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico"
+            ".html", ".js", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff2"
         }:
             self.send_error(404)
             return
@@ -80,13 +80,15 @@ with sync_playwright() as playwright:
             context, page, state = context_with_local_only(browser, width)
             try:
                 page.goto(ORIGIN + "/contact.html", wait_until="load")
+                assert state["embeds"] == 0
+                page.get_by_role("button", name="Open contact form").click()
                 expect(page.locator("#synthetic-hubspot-frame")).to_have_count(1)
                 assert page.locator("form[data-tss-form]").count() == 0
                 assert state["embeds"] == 1
                 assert not state["unexpected"], state["unexpected"]
                 assert not state["pageerrors"], state["pageerrors"]
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
-                expect(page.locator("a[href^='mailto:info@']")).to_have_count(2)
+                expect(page.locator("a[href^='mailto:info@']")).to_have_count(3)
                 if width == 390:
                     page.locator("button.menu").click()
                     expect(page.locator("button.menu")).to_have_attribute("aria-expanded", "true")
@@ -99,6 +101,8 @@ with sync_playwright() as playwright:
         try:
             page.goto(ORIGIN + "/kiti-enquiry.html", wait_until="domcontentloaded")
             page.wait_for_url(re.compile(r"/contact\.html\?enquiry=kiti"))
+            assert state["embeds"] == 0
+            page.get_by_role("button", name="Open contact form").click()
             expect(page.locator("#synthetic-hubspot-frame")).to_have_count(1)
             assert "enquiry=kiti" in page.url
             expect(page.locator("#tssEnquiryContext")).to_contain_text("Kiti Residential Development")

@@ -56,9 +56,9 @@ test('new pathways inherit the canonical TSS responsive design without exposing 
  assert.match(css,/\.home-objectives \.home-buyer-path a\{[^}]*color:var\(--teal2\)/);
  assert.match(css,/\.home-hero \.home-buyer-hint a\{color:#5ce6df/);
  assert.match(css,/@media\(max-width:1220px\)\{\s*\.header \.nav\{gap:0\}\s*\.header \.nav>\.menu\{[^}]*margin-inline-start:auto;min-height:48px;min-width:48px/);
- assert.ok(home.includes('href="style.css?v=20261123-menu-control"'));
- assert.ok(what.includes('href="style.css?v=20261123-menu-control"'));
- assert.ok(buyer.includes('href="/style.css?v=20261123-menu-control"'));
+ assert.ok(home.includes('href="style.css?v=20261216-privacy"'));
+ assert.ok(what.includes('href="style.css?v=20261216-privacy"'));
+ assert.ok(buyer.includes('href="/style.css?v=20261216-privacy"'));
  for (const html of [home, what, buyer]) {
   assert.match(html, /<button class="menu" type="button" aria-expanded="false" aria-controls="navlinks"><span>Menu<\/span><svg width="28" height="28" [^>]*aria-hidden="true"/);
  }

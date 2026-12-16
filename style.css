@@ -112,3 +112,18 @@ form[data-tss-form][hidden]{display:none!important}
   .header .container.nav{width:calc(100% - 32px)}
   .header .navlinks{left:16px;right:16px}
 }
+
+/* Optional analytics settings are always reachable from the public footer. */
+.tss-cookie-settings{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tss-cookie-settings:hover{color:white}
+.tss-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:100;max-width:680px;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:18px 20px;border-radius:14px;background:#07182b;color:white;box-shadow:0 14px 42px rgba(0,0,0,.3);font:14px/1.45 Inter,system-ui,sans-serif}
+.tss-consent[hidden],#tss-load-contact[hidden]{display:none}
+.tss-consent p{margin:0 0 10px}
+.tss-consent a{color:#8ff3ed}
+.tss-consent-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tss-consent button{padding:9px 12px;border-radius:8px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #8ab4c5;background:transparent;color:white}
+.tss-consent-actions .tss-consent-close{border-color:transparent;text-decoration:underline}
+#tss-contact-slot{min-width:0}
+#tss-contact-slot iframe{max-width:100%}
+.contact-form-area{min-width:0;overflow-wrap:anywhere}
+.tss-consent button:focus-visible,.tss-cookie-settings:focus-visible{outline:2px solid #8ff3ed;outline-offset:3px}

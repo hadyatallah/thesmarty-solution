@@ -81,3 +81,43 @@
   }
   links.appendChild(item);
 })();
+
+/* Render the native form only after the visitor chooses the HubSpot route. */
+(() => {
+  const trigger = document.getElementById('tss-load-contact');
+  const slot = document.getElementById('tss-contact-slot');
+  const status = document.getElementById('tss-contact-status');
+  if (!trigger || !slot || !status) return;
+  let loading = false;
+  const ready = () => Boolean(slot.querySelector('iframe'));
+  trigger.addEventListener('click', () => {
+    if (loading || ready()) return;
+    loading = true;
+    trigger.disabled = true;
+    status.textContent = 'Loading the contact form…';
+    const script = document.createElement('script');
+    script.src = 'https://js-eu1.hsforms.net/forms/embed/149509919.js';
+    script.async = true;
+    const finish = (success) => {
+      if (!loading) return;
+      loading = false;
+      observer.disconnect();
+      clearTimeout(timeout);
+      if (success) {
+        status.textContent = 'Contact form loaded.';
+        trigger.hidden = true;
+        status.focus({preventScroll:true});
+      } else {
+        script.remove();
+        status.textContent = 'The form did not load. You can still contact us by email or WhatsApp.';
+        trigger.textContent = 'Try loading the form again';
+        trigger.disabled = false;
+      }
+    };
+    const observer = new MutationObserver(() => { if (ready()) finish(true); });
+    observer.observe(slot, {childList:true,subtree:true});
+    const timeout = setTimeout(() => finish(ready()), 15000);
+    script.onerror = () => finish(false);
+    document.head.append(script);
+  });
+})();
