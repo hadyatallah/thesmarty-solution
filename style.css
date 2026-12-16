@@ -116,14 +116,22 @@ form[data-tss-form][hidden]{display:none!important}
 /* Optional analytics settings are always reachable from the public footer. */
 .tss-cookie-settings{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .tss-cookie-settings:hover{color:white}
-.tss-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:100;max-width:680px;max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:18px 20px;border-radius:14px;background:#07182b;color:white;box-shadow:0 14px 42px rgba(0,0,0,.3);font:14px/1.45 Inter,system-ui,sans-serif}
-.tss-consent[hidden],#tss-load-contact[hidden]{display:none}
-.tss-consent p{margin:0 0 10px}
-.tss-consent a{color:#8ff3ed}
-.tss-consent-actions{display:flex;gap:8px;flex-wrap:wrap}
-.tss-consent button{padding:9px 12px;border-radius:8px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #8ab4c5;background:transparent;color:white}
-.tss-consent-actions .tss-consent-close{border-color:transparent;text-decoration:underline}
+.tss-consent{background:#e9faf8;color:#07182b;border-bottom:1px solid #9bc9cb;font:14px/1.45 Inter,system-ui,sans-serif}
+.tss-consent[hidden],.tss-consent [hidden],#tss-load-contact[hidden]{display:none}
+.tss-consent-inner{width:min(1180px,calc(100% - 40px));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px 0}
+.tss-consent h2{color:inherit;font:800 17px/1.25 Inter,system-ui,sans-serif;letter-spacing:normal;margin:0 0 5px}
+.tss-consent p{margin:0}
+.tss-consent-current{padding-top:8px}
+.tss-consent a{color:#0c534f;text-decoration:underline;text-underline-offset:2px}
+.tss-consent-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.tss-consent button{min-height:44px;padding:9px 13px;border-radius:8px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;border:1px solid #28595d;background:white;color:#07182b}
+.tss-consent button:hover{background:#d5f2ee}
+.tss-consent-actions .tss-consent-close{background:transparent;text-decoration:underline}
+.tss-consent-settings-panel{position:fixed;inset:auto 14px 14px;z-index:110;max-width:760px;max-height:calc(100dvh - 28px);overflow:auto;margin-inline:auto;box-shadow:0 12px 42px rgba(0,0,0,.25);border:1px solid #9bc9cb;border-radius:12px}
+.tss-consent-settings-panel .tss-consent-inner{width:calc(100% - 32px);align-items:flex-start;flex-direction:column}
+@media(max-width:650px){.tss-consent-inner{width:calc(100% - 32px);align-items:flex-start;flex-direction:column;gap:12px}}
 #tss-contact-slot{min-width:0}
 #tss-contact-slot iframe{max-width:100%}
 .contact-form-area{min-width:0;overflow-wrap:anywhere}
-.tss-consent button:focus-visible,.tss-cookie-settings:focus-visible{outline:2px solid #8ff3ed;outline-offset:3px}
+.tss-consent button:focus-visible,.tss-consent a:focus-visible{outline:2px solid #0c534f;outline-offset:3px}
+.tss-cookie-settings:focus-visible{outline:2px solid #8ff3ed;outline-offset:3px}

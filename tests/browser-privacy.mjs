@@ -47,11 +47,18 @@ try{
  for (const width of [320,390,1280]){
    const {context,page,hits}=await fixture(width);
    await page.goto(base+'/');
-   await page.getByRole('button',{name:'Reject analytics'}).waitFor();
+   await page.getByRole('button',{name:'Decline analytics'}).waitFor();
+   const decline = page.getByRole('button',{name:'Decline analytics'});
+   const accept = page.getByRole('button',{name:'Accept analytics'});
+   for(const button of [decline,accept]){
+     const box=await button.boundingBox();
+     assert.ok(box && box.x>=0 && box.y>=0 && box.x+box.width<=width+1 && box.y+box.height<=850 && box.height>=44);
+   }
    assert.equal(hits.ga,0);
-   await page.getByRole('button',{name:'Reject analytics'}).click();
+   await page.getByRole('button',{name:'Decline analytics'}).click();
+   assert.equal(await page.evaluate(()=>window.scrollY),0);
    await page.reload();
-   assert.equal(await page.getByRole('button',{name:'Reject analytics'}).isVisible(),false);
+   assert.equal(await page.getByRole('button',{name:'Decline analytics'}).isVisible(),false);
    assert.equal(hits.ga,0);
    await page.getByRole('button',{name:'Cookie settings'}).click();
    await page.getByText('Current choice: off.',{exact:true}).waitFor();
@@ -59,7 +66,7 @@ try{
    await page.waitForFunction(()=>document.cookie.includes('_ga_TEST'));
    assert.equal(hits.ga,1);
    await page.getByRole('button',{name:'Cookie settings'}).click();
-   await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Reject analytics'}).click()]);
+   await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Decline analytics'}).click()]);
    assert.equal(hits.ga,1);
    assert.equal(await page.evaluate(()=>document.cookie.includes('_ga_TEST')),false);
    await page.goto(base+'/contact.html?enquiry=kiti');
@@ -81,6 +88,9 @@ try{
  assert.ok(fontLoads.some(x=>x.includes('inter-'))&&fontLoads.some(x=>x.includes('manrope-')));
  const {context,page,hits}=await fixture(390,true);
  await page.goto(base+'/contact.html');
+ await page.getByRole('button',{name:'Decline analytics'}).waitFor();
+ await page.getByRole('button',{name:'Accept analytics'}).click();
+ assert.equal(hits.ga,0); // Contact has settings but does not run Google Analytics itself.
  await page.getByRole('button',{name:'Open contact form'}).click();
  await page.getByText(/The form did not load/).waitFor();
  assert.equal(await page.getByRole('button',{name:'Try loading the form again'}).isEnabled(),true);

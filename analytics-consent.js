@@ -6,6 +6,7 @@
   const disabled = 'ga-disable-' + id;
   const analyticsPage = !document.currentScript?.hasAttribute('data-settings-only');
   let loaded = false;
+  let openedFromSettings = false;
   let choice;
   try { choice = localStorage.getItem(key); } catch (_) {}
   window[disabled] = choice !== 'accepted';
@@ -45,22 +46,39 @@
   notice.setAttribute('role', 'region');
   notice.setAttribute('aria-labelledby', 'tss-cookie-title');
   notice.hidden = true;
-  notice.innerHTML = '<p id="tss-cookie-title"><strong>Analytics cookies</strong></p><p>We use optional Google Analytics cookies to understand how the website is used. They are off unless you accept. <a href="/privacy.html#website-cookies">Privacy notice</a></p><p class="tss-consent-current" role="status"></p><div class="tss-consent-actions"><button type="button" class="tss-consent-accept">Accept analytics</button><button type="button" class="tss-consent-reject">Reject analytics</button><button type="button" class="tss-consent-close">Close</button></div>';
-  document.body.append(notice);
+  notice.innerHTML = '<div class="tss-consent-inner"><div class="tss-consent-copy"><h2 id="tss-cookie-title">Your cookie choices</h2><p>Optional analytics cookies help us understand how the site is used. They stay off unless you accept. <a href="/privacy.html#website-cookies">Privacy notice</a></p><p class="tss-consent-current" role="status" hidden></p></div><div class="tss-consent-actions"><button type="button" class="tss-consent-accept">Accept analytics</button><button type="button" class="tss-consent-reject">Decline analytics</button><button type="button" class="tss-consent-close" hidden>Close</button></div></div>';
+  const header = document.querySelector('header');
+  if (header) header.after(notice);
+  else document.body.prepend(notice);
   settings.setAttribute('aria-controls', notice.id);
   settings.setAttribute('aria-expanded', 'false');
   const status = notice.querySelector('.tss-consent-current');
-  const show = (focus) => {
+  const closeButton = notice.querySelector('.tss-consent-close');
+  const show = (manual) => {
+    openedFromSettings = manual;
+    notice.classList.toggle('tss-consent-settings-panel', manual);
+    status.hidden = closeButton.hidden = !manual;
     status.textContent = choice === 'accepted' ? 'Current choice: allowed.' :
       choice === 'rejected' ? 'Current choice: off.' : 'Current choice: off until you accept.';
     notice.hidden = false;
     settings.setAttribute('aria-expanded', 'true');
-    if (focus) notice.querySelector('.tss-consent-accept').focus();
+    if (manual) notice.querySelector('.tss-consent-accept').focus({ preventScroll: true });
   };
   const close = (focus) => {
+    const restoreSettings = openedFromSettings;
+    const hadFocus = notice.contains(document.activeElement);
     notice.hidden = true;
     settings.setAttribute('aria-expanded', 'false');
-    if (focus) settings.focus();
+    openedFromSettings = false;
+    if (!focus) return;
+    if (restoreSettings) settings.focus({ preventScroll: true });
+    else if (hadFocus) {
+      const next = document.querySelector('main, [role="main"]');
+      if (next) {
+        if (!next.hasAttribute('tabindex')) next.setAttribute('tabindex', '-1');
+        next.focus({ preventScroll: true });
+      }
+    }
   };
 
   function apply(value, focus = true) {
@@ -83,15 +101,15 @@
     } else loadAnalytics();
     close(focus);
   }
-  settings.addEventListener('click', () => notice.hidden ? show(true) : close(true));
+  settings.addEventListener('click', () => notice.hidden || !openedFromSettings ? show(true) : close(true));
   notice.querySelector('.tss-consent-accept').addEventListener('click', () => apply('accepted'));
   notice.querySelector('.tss-consent-reject').addEventListener('click', () => apply('rejected'));
   notice.querySelector('.tss-consent-close').addEventListener('click', () => close(true));
-  notice.addEventListener('keydown', e => { if (e.key === 'Escape') close(true); });
+  notice.addEventListener('keydown', e => { if (e.key === 'Escape' && openedFromSettings) close(true); });
   window.addEventListener('storage', e => {
     if (e.key !== key || (e.newValue !== 'accepted' && e.newValue !== 'rejected') || choice === e.newValue) return;
     apply(e.newValue, false);
   });
   if (choice === 'accepted') loadAnalytics();
-  else if (choice !== 'rejected' && analyticsPage) show(false);
+  else if (choice !== 'rejected') show(false);
 })();
