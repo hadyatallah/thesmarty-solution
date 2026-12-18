@@ -67,16 +67,28 @@
   item.className = 'footer-socials';
   const socialLinks = [
     ['Instagram', 'https://www.instagram.com/thesmartysolution/'],
-    ['Facebook', 'https://www.facebook.com/share/1U5CfVZhT1/']
+    ['Facebook', 'https://www.facebook.com/share/1U5CfVZhT1/'],
+    ['LinkedIn', 'https://www.linkedin.com/company/the-smarty-solution-ltd/']
   ];
   for (const [name, url] of socialLinks) {
     const a = document.createElement('a');
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.textContent = name;
-    a.setAttribute('aria-label', name);
-    a.style.marginRight = '12px';
+    if (name === 'LinkedIn') {
+      a.title = name;
+      a.setAttribute('aria-label', 'The Smarty Solution on LinkedIn');
+      const icon = document.createElement('img');
+      icon.src = '/linked-in-in-bug-blue.png';
+      icon.alt = '';
+      icon.width = 26;
+      icon.height = 22;
+      a.appendChild(icon);
+    } else {
+      a.textContent = name;
+      a.setAttribute('aria-label', name);
+      a.style.marginRight = '12px';
+    }
     item.appendChild(a);
   }
   links.appendChild(item);

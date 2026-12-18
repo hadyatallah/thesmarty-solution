@@ -134,6 +134,9 @@ document.addEventListener('click', (event) => {
     </a>
     <a href="https://www.facebook.com/share/1U5CfVZhT1/" target="_blank" rel="noopener noreferrer" aria-label="The Smarty Solution on Facebook" title="Facebook">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.8 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5H17V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.3H8.2V14h2.6v8h3z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/company/the-smarty-solution-ltd/" target="_blank" rel="noopener noreferrer" aria-label="The Smarty Solution on LinkedIn" title="LinkedIn">
+      <img src="/linked-in-in-bug-blue.png" alt="" width="26" height="22">
     </a>`;
   list.appendChild(item);
 })();
