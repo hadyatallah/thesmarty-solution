@@ -2,6 +2,21 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/whatsapp-inbox",
+      "destination": "/ops-command-centre/",
+      "permanent": false
+    },
+    {
+      "source": "/whatsapp-inbox/",
+      "destination": "/ops-command-centre/",
+      "permanent": false
+    },
+    {
+      "source": "/whatsapp-inbox/index.html",
+      "destination": "/ops-command-centre/",
+      "permanent": false
+    },
+    {
       "source": "/admin-login",
       "destination": "/ops-command-centre/",
       "permanent": false
