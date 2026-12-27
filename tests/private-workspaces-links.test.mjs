@@ -12,13 +12,14 @@ test('shared public footer and standalone Contact page expose one Admin Login en
   assert.match(css, /\.tss-admin-login/);
   assert.doesNotMatch(script, /tss-private-workspaces/);
   assert.doesNotMatch(contact, /tss-private-workspaces/);
-  assert.match(contact, /data-form-id="d6b2a98a-ef6b-4a18-9c99-cf39ea2925e5"/);
+  assert.match(contact, /phase1-forms\.js/);
 });
 
-test('Admin Login verifies owner email with Google before showing two choices', () => {
+test('Admin Login verifies owner email with Google before showing workspace choices', () => {
   const html = read('admin-login/index.html');
   const app = read('admin-login/app.js');
   assert.match(html, /id="workspacePanel"[^>]*hidden/);
+  assert.match(html, /href="\/ops-command-centre\/"/);
   assert.match(html, /href="\/data-center\/"/);
   assert.match(html, /href="\/research-center\/"/);
   assert.match(html, /id="verifyButton"/);
@@ -28,12 +29,12 @@ test('Admin Login verifies owner email with Google before showing two choices', 
   assert.doesNotMatch(app, /spreadsheets\.readonly|spreadsheets\.append|sessionStorage|localStorage/);
 });
 
-test('existing /admin route and original app authorization remain unchanged', () => {
+test('primary /admin route changes, original app authorization remains unchanged', () => {
   const cfg = JSON.parse(read('vercel.json'));
   for (const source of ['/admin', '/admin/']) {
     const redirects = cfg.redirects.filter((item) => item.source === source);
     assert.equal(redirects.length, 1);
-    assert.equal(redirects[0].destination, '/data-center/');
+    assert.equal(redirects[0].destination, '/ops-command-centre/');
   }
   const dataCenter = read('data-center/index.html');
   const research = read('research-center/index.html');

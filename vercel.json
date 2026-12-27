@@ -138,12 +138,12 @@
     },
     {
       "source": "/admin",
-      "destination": "/data-center/",
+      "destination": "/ops-command-centre/",
       "permanent": false
     },
     {
       "source": "/admin/",
-      "destination": "/data-center/",
+      "destination": "/ops-command-centre/",
       "permanent": false
     },
     {

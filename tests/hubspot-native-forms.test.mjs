@@ -32,13 +32,13 @@ test('historical form adapter cannot run on the new Contact page', () => {
   assert.ok(oldAdapter.length > 0, 'historical adapter remains unchanged pending wider retirement');
 });
 
-test('admin resolves to owner-private Data Center, never the retired CRM',()=>{
+test('admin resolves to owner-private Command Centre, never the retired CRM',()=>{
  const cfg=JSON.parse(read('vercel.json'));
  for(const route of ['/admin','/admin/']){
   const items=(cfg.redirects||[]).filter(r=>r.source===route);
   assert.equal(items.length,1);
   assert.equal(items[0].permanent,false);
-  assert.equal(items[0].destination,'/data-center/');
+  assert.equal(items[0].destination,'/ops-command-centre/');
  }
  assert.ok(read('data-center/index.html').includes('TSS'), 'current private Data Center exists');
  for(const publicPage of ['index.html','contact.html']){
