@@ -2,6 +2,51 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/command-center-preview/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/crm/data-center-research-preview/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/crm/data-center-research-preview.html/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/publisher-test/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/publisher-test.html/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/instagram-publisher-test/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/instagram-publisher-test.html/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/receptionist-pilot/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
+      "source": "/api/tss-receptionist-pilot/",
+      "destination": "/retired-tss-demo-unavailable",
+      "permanent": false
+    },
+    {
       "source": "/command-center-preview",
       "destination": "/retired-tss-demo-unavailable",
       "permanent": false
