@@ -10,6 +10,6 @@ test('retired CRM offline PWA assets are gone instead of cached as an active app
 test('website still uses native provider form and preserves navigation JS', () => {
   const contact=readFileSync(new URL('../contact.html',import.meta.url),'utf8');
   const script=readFileSync(new URL('../contact-site.js',import.meta.url),'utf8');
-  assert.match(contact,/d6b2a98a-ef6b-4a18-9c99-cf39ea2925e5/);
+  assert.match(contact,/phase1-forms\.js/); assert.match(contact,/id="tss-load-contact"/);
   assert.match(script,/aria-expanded/);
 });

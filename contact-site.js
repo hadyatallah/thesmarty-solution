@@ -4,7 +4,7 @@
   const button = document.querySelector('.menu');
   const navigation = document.querySelector('.navlinks');
   if (button && navigation) {
-    const details = navigation.querySelector('details.insights-menu');
+    const details = navigation.querySelector('details.preview-dropdown');
     button.addEventListener('click', () => {
       const open = navigation.classList.toggle('open');
       button.setAttribute('aria-expanded', String(open));
@@ -35,23 +35,19 @@
       }
     });
   }
-  // Display the enquiry context. HubSpot owns the form submission and fields.
+  // Display the enquiry context. Google Forms owns the form submission and fields.
   const params = new URLSearchParams(window.location.search);
-  const route = (params.get('enquiry') || '').trim().toLowerCase();
-  const routeLabel = {
-    'kiti': 'Kiti Residential Development',
-    'business-growth': 'Business Growth',
-    'market-entry': 'Market Entry & Representation',
-    'strategic-connections': 'Strategic Connections',
-    'opportunity-development': 'Opportunity Development',
-    'business-systems': 'Business Systems'
-  }[route];
+  const labels = Object.freeze({'customer-development':'Customer Development','market-entry':'Market Entry','partner-search':'Partner Search','commercial-readiness':'Commercial Readiness','business-systems':'Business Systems','general':'General / Other','property':'Property / Development enquiry','kiti':'Kiti Residential Development'});
+  const old = Object.freeze({'business-growth':'customer-development','strategic-connections':'partner-search','opportunity-development':'commercial-readiness','buyer-interest':'property'});
+  const sel = document.getElementById('tss-service-select');
   const context = document.getElementById('tssEnquiryContext');
-  if (context && routeLabel) {
-    context.hidden = false;
-    context.textContent = route === 'kiti'
-      ? 'Your enquiry concerns the TSS-owned Kiti Residential Development project. Please select Kiti in the form enquiry type, if offered, or start your message with “Kiti Residential Development”.'
-      : 'Enquiry topic: ' + routeLabel + '. Please confirm this topic in the form if requested.';
+  const property = document.getElementById('tss-property-note');
+  if(sel && context) {
+    const label=params.get('service');const raw=(params.get('enquiry')||'').trim().toLowerCase();
+    const route=Object.keys(labels).find(k=>labels[k]===label)||old[raw]||raw;
+    if(Object.hasOwn(labels,route)) sel.value=route;
+    const update=()=>{const selected=sel.value;context.hidden=!selected;context.textContent=selected==='kiti'?'Your enquiry concerns the TSS-owned Kiti Residential Development project. Select Kiti in the form if offered, or start your message with “Kiti Residential Development”.':selected?'Please confirm the enquiry topic in the hosted form, or start your message with “'+labels[selected]+'”.':'';if(property)property.hidden=!['property','kiti'].includes(selected);};
+    sel.addEventListener('change',update);update();
   }
   document.querySelectorAll('[data-year]').forEach(el => {
     el.textContent = String(new Date().getFullYear());
@@ -92,44 +88,4 @@
     item.appendChild(a);
   }
   links.appendChild(item);
-})();
-
-/* Render the native form only after the visitor chooses the HubSpot route. */
-(() => {
-  const trigger = document.getElementById('tss-load-contact');
-  const slot = document.getElementById('tss-contact-slot');
-  const status = document.getElementById('tss-contact-status');
-  if (!trigger || !slot || !status) return;
-  let loading = false;
-  const ready = () => Boolean(slot.querySelector('iframe'));
-  trigger.addEventListener('click', () => {
-    if (loading || ready()) return;
-    loading = true;
-    trigger.disabled = true;
-    status.textContent = 'Loading the contact form…';
-    const script = document.createElement('script');
-    script.src = 'https://js-eu1.hsforms.net/forms/embed/149509919.js';
-    script.async = true;
-    const finish = (success) => {
-      if (!loading) return;
-      loading = false;
-      observer.disconnect();
-      clearTimeout(timeout);
-      if (success) {
-        status.textContent = 'Contact form loaded.';
-        trigger.hidden = true;
-        status.focus({preventScroll:true});
-      } else {
-        script.remove();
-        status.textContent = 'The form did not load. You can still contact us by email or WhatsApp.';
-        trigger.textContent = 'Try loading the form again';
-        trigger.disabled = false;
-      }
-    };
-    const observer = new MutationObserver(() => { if (ready()) finish(true); });
-    observer.observe(slot, {childList:true,subtree:true});
-    const timeout = setTimeout(() => finish(ready()), 15000);
-    script.onerror = () => finish(false);
-    document.head.append(script);
-  });
 })();

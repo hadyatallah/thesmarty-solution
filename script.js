@@ -24,61 +24,8 @@ document.querySelectorAll('[data-year]').forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
 
-// Phase 7 public positioning: normalize public navigation/footer while preserving legacy URLs.
-(() => {
-  const current = window.location.pathname.toLowerCase();
-  const nav = document.querySelector('.navlinks');
-  if (nav) {
-    const whatCurrent = current.endsWith('/divisions.html') ? ' aria-current="page"' : '';
-    const developmentCurrent = current.endsWith('/development-partnerships.html') ? ' aria-current="page"' : '';
-    const aboutCurrent = current.endsWith('/about.html') ? ' aria-current="page"' : '';
-    const contactCurrent = current.endsWith('/contact.html') ? ' aria-current="page"' : '';
-    nav.innerHTML =
-      '<li><details class="insights-menu services-menu" name="tss-primary-navigation"><summary>What We Do</summary><ul>' +
-      '<li><a href="/divisions.html"' + whatCurrent + '>All Services</a></li>' +
-      '<li><a href="/development-partnerships.html"' + developmentCurrent + '>Development Partnerships</a></li>' +
-      '</ul></details></li>' +
-      '<li><a href="/how-we-work.html">How We Work</a></li>' +
-      '<li><a href="/about.html"' + aboutCurrent + '>About</a></li>' +
-      '<li><a class="navcta" href="/contact.html"' + contactCurrent + ' data-tss-event="discuss_business_click" data-cta-location="header">Discuss Your Business</a></li>';
-  }
-
-  document.querySelectorAll('.footer').forEach((footer) => {
-    const cols = Array.from(footer.querySelectorAll('.footergrid > div'));
-    const brandCol = cols[0];
-    if (brandCol) {
-      const p = brandCol.querySelector('p');
-      if (p) p.textContent = 'Business growth, market entry, strategic connections and opportunity development. Cyprus first, selected EMEA.';
-    }
-
-    const navCol = cols.find((column) => {
-      const h = column.querySelector('h3');
-      return h && h.textContent.trim().toLowerCase() === 'navigate';
-    });
-    if (navCol) {
-      const list = navCol.querySelector('ul');
-      if (list) list.innerHTML = '<li><a href="/divisions.html">What We Do</a></li><li><a href="/how-we-work.html">How We Work</a></li><li><a href="/about.html">About</a></li><li><a href="/contact.html">Discuss Your Business</a></li>';
-    }
-
-    const contactCol = cols.find((column) => {
-      const h = column.querySelector('h3');
-      return h && h.textContent.trim().toLowerCase() === 'contact';
-    });
-    if (contactCol) {
-      Array.from(contactCol.querySelectorAll('li')).forEach((li) => {
-        if (!li.querySelector('a') && /cyprus|lebanon|emea/i.test(li.textContent)) {
-          li.textContent = 'Cyprus · Selected EMEA';
-        }
-      });
-    }
-
-    const bottom = footer.querySelector('.footerbottom');
-    if (bottom) {
-      bottom.innerHTML = '© ' + new Date().getFullYear() + ' The Smarty Solution Ltd. <a href="/privacy.html">Privacy</a> · Business development and consultancy. Specialist or regulated matters require the appropriate professional. <a class="tss-admin-login" href="/admin-login/">Admin Login</a>';
-    }
-  });
-})();
-
+// Phase 1: navigation and footer are authored in each public document.
+  document.querySelectorAll(".footerbottom").forEach(el=>{if(!el.querySelector(".tss-admin-login"))el.insertAdjacentHTML("beforeend",' <a class="tss-admin-login" href="/admin-login/">Admin Login</a>');});
 window.tssTrackEvent_ = function tssTrackEvent_(name, params = {}) {
   if (!window.__tssAnalyticsLoaded || typeof window.gtag !== 'function') return;
   const safe = {};
@@ -154,7 +101,7 @@ document.addEventListener('click', (event) => {
     '/strategic-connections.html'
   ]);
   const additionalPublic = new Set([
-    '/insights', '/insights/', '/insights/hub-shell.html', '/privacy.html',
+    '/insights', '/insights/', '/insights/hub-shell.html', '/privacy.html', '/join-network.html',
     '/insights/before-a-business-partnership-questions-worth-asking/',
     '/insights/buying-property-cyprus-useful-buyer-brief/',
     '/insights/entering-new-market-five-questions-before-approaching-partners/',
@@ -183,11 +130,7 @@ document.addEventListener('click', (event) => {
 // One shared discovery menu for articles, confirmed partners and useful resources.
 (() => {
   const nav=document.querySelector('.navlinks');
-  if(nav&&!nav.querySelector('[data-insights-menu]')){
-    const item=document.createElement('li');item.dataset.insightsMenu='';
-    item.innerHTML='<details class="insights-menu" name="tss-primary-navigation"><summary>Insights &amp; Resources</summary><ul><li><a href="/insights/">Explore Insights &amp; Resources</a></li><li><a href="/insights/#articles">Articles</a></li><li><a href="/insights/#partners">Partners</a></li><li><a href="/insights/#resources">Useful Resources</a></li></ul></details>';
-    const cta=nav.querySelector('.navcta')?.closest('li');cta?nav.insertBefore(item,cta):nav.appendChild(item);
-  }
+
   if (nav) {
     document.addEventListener('click', event => {
       nav.querySelectorAll('details[open]').forEach(details => {

@@ -8,12 +8,9 @@ const redirect = read('kiti-enquiry.html');
 const shell = read('contact-site.js');
 const oldAdapter = read('hubspot-native-forms.js');
 
-test('new official HubSpot embed is the only Contact submission surface', () => {
-  assert.match(contact, /class="hs-form-frame"/);
-  assert.equal((contact.match(/data-form-id="/g) || []).length, 1);
-  assert.match(contact, /data-form-id="d6b2a98a-ef6b-4a18-9c99-cf39ea2925e5"/);
-  assert.doesNotMatch(contact, /src="https:\/\/js-eu1\.hsforms\.net\/forms\/embed\/149509919\.js"/);
-  assert.match(shell, /js-eu1\.hsforms\.net\/forms\/embed\/149509919\.js/);
+test('approved Google Forms link is the only Contact submission surface', () => {
+  assert.match(contact,/phase1-forms\.js/);
+  assert.doesNotMatch(contact+shell,/data-form-id|hsforms\.net/);
   assert.match(contact, /id="tss-load-contact"/);
   assert.doesNotMatch(contact, /data-tss-hubspot-form|data-tss-form|script\.js\?|hubspot-native-forms\.js|anti-spam\.js/);
 });

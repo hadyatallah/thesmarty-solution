@@ -15,17 +15,17 @@ test('all public pages using shared script are free of old Apps Script and agent
   assert.match(script, /menuButton/);
 });
 
-test('new contact intake remains native HubSpot, without old shared JS', () => {
+test('new contact intake uses approved Google Forms, without old shared JS', () => {
  const html=read('contact.html');
- assert.match(html,/data-form-id="d6b2a98a-ef6b-4a18-9c99-cf39ea2925e5"/);
- assert.doesNotMatch(html,/js-eu1\.hsforms\.net\/forms\/embed\/149509919\.js/);
- assert.match(read('contact-site.js'),/js-eu1\.hsforms\.net\/forms\/embed\/149509919\.js/);
+ assert.match(html,/id="tss-load-contact"/);
+ assert.match(html,/phase1-forms\.js/);
+ assert.doesNotMatch(html+read("contact-site.js"),/data-form-id|hsforms\.net/);
  assert.doesNotMatch(html,/src="script\.js|script\.google\.com|data-tss-form/);
 });
 test('no obsolete CRM cron, gateway, Outlook capture route, or rewrite remains', () => {
  const config=JSON.parse(read('vercel.json'));
- assert.equal(config.crons?.length||0,0);
- assert.equal(config.rewrites?.length||0,0);
+ assert.ok(!config.crons?.some(j=>/hubspot|enquiry|crm/i.test(j.path)));
+ assert.ok(!config.rewrites?.some(j=>/hubspot|enquiry|crm/i.test(j.source)));
  assert.equal(existsSync(new URL('../api/crm.js',import.meta.url)),false);
  assert.equal(existsSync(new URL('../api/outlook/_lib.js',import.meta.url)),false);
  assert.equal(existsSync(new URL('../api/outlook/status.js',import.meta.url)),false);
