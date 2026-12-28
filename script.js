@@ -123,9 +123,7 @@ document.querySelectorAll('[data-year]').forEach((element) => {
     '/insights/buying-property-cyprus-useful-buyer-brief/',
     '/insights/entering-new-market-five-questions-before-approaching-partners/',
     '/insights/from-enquiry-to-next-step-simple-follow-up-process-small-businesses/',
-    '/insights/what-makes-a-business-introduction-valuable/',
-    '/insights/how-to-find-and-qualify-international-distributors/',
-    '/insights/how-to-assess-a-new-market-before-expansion/'
+    '/insights/what-makes-a-business-introduction-valuable/'
   ]);
   const path = window.location.pathname.toLowerCase().replace(/\/index\.html$/, '/');
   const additional = additionalPublic.has(path) || additionalPublic.has(path + '/');
