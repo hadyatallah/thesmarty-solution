@@ -60,7 +60,7 @@
   settings.type = 'button';
   settings.className = 'tss-cookie-settings';
   settings.textContent = 'Cookie settings';
-  const footer = document.querySelector('.footerbottom, footer');
+  const footer = document.querySelector('.footerbottom') || document.querySelector('footer.footer') || document.querySelector('footer');
   if (footer) footer.append(document.createTextNode(' · '), settings);
   else document.body.append(settings);
   const notice = document.createElement('section');
