@@ -4,32 +4,53 @@
   const key = 'tss_analytics_consent_v1';
   const id = 'G-EEB0TW6TB8';
   const disabled = 'ga-disable-' + id;
-  const analyticsPage = !document.currentScript?.hasAttribute('data-settings-only');
-  let loaded = false;
+  const analyticsPage = !document.currentScript?.hasAttribute('data-settings-only') &&
+    ['www.thesmartysolution.com', 'thesmartysolution.com'].includes(location.hostname);
+  let tagState = 'idle';
+  let configured = false;
+  window.__tssAnalyticsLoaded = false;
   let openedFromSettings = false;
   let choice;
   try { choice = localStorage.getItem(key); } catch (_) {}
-  window[disabled] = choice !== 'accepted';
+  window[disabled] = true;
 
-  function loadAnalytics() {
-    if (!analyticsPage || loaded || choice !== 'accepted') return;
-    loaded = true;
+  function activateAnalytics() {
+    if (!analyticsPage || tagState !== 'ready' || choice !== 'accepted') return;
     window[disabled] = false;
+    if (!configured) {
+      let referrer = '';
+      try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch (_) {}
+      window.gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+      window.gtag('js', new Date());
+      window.gtag('config', id, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        page_location: location.origin + location.pathname,
+        page_referrer: referrer
+      });
+      configured = true;
+    }
+    window.__tssAnalyticsLoaded = true;
+  }
+  function loadAnalytics() {
+    if (!analyticsPage || choice !== 'accepted') return;
+    if (tagState === 'ready') { activateAnalytics(); return; }
+    if (tagState === 'loading') return;
+    tagState = 'loading';
+    // The opt-in is already current, but event tracking remains disabled until the tag loads.
     window.dataLayer = window.dataLayer || [];
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    let referrer = '';
-    try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch (_) {}
-    window.gtag('config', id, {
-      anonymize_ip: true,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      page_location: location.origin + location.pathname,
-      page_referrer: referrer
-    });
     const script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    script.onload = () => { tagState = 'ready'; activateAnalytics(); };
+    script.onerror = () => {
+      tagState = 'idle';
+      window[disabled] = true;
+      window.__tssAnalyticsLoaded = false;
+      script.remove();
+    };
     document.head.append(script);
   }
 
@@ -82,9 +103,10 @@
   };
 
   function apply(value, focus = true) {
-    const withdrawing = value === 'rejected' && loaded;
+    const withdrawing = value === 'rejected' && tagState !== 'idle';
     choice = value;
-    window[disabled] = value !== 'accepted';
+    window[disabled] = value !== 'accepted' || !analyticsPage || tagState !== 'ready';
+    if (value === 'rejected') window.__tssAnalyticsLoaded = false;
     let saved = false;
     try { localStorage.setItem(key, value); saved = localStorage.getItem(key) === value; } catch (_) {}
     if (value === 'rejected') {

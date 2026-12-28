@@ -1,5 +1,5 @@
 // Public website presentation and consent only.
-// The single contact form is hosted and processed by HubSpot, not Apps Script.
+// Contact and network forms are externally hosted; this script does not process submissions.
 // Historical TSS CRM and API-based AI assistant transports are retired.
 const menuButton = document.querySelector('.menu');
 const menu = document.querySelector('.navlinks');
@@ -26,25 +26,42 @@ document.querySelectorAll('[data-year]').forEach((element) => {
 
 // Phase 1: navigation and footer are authored in each public document.
   document.querySelectorAll(".footerbottom").forEach(el=>{if(!el.querySelector(".tss-admin-login"))el.insertAdjacentHTML("beforeend",' <a class="tss-admin-login" href="/admin-login/">Admin Login</a>');});
-window.tssTrackEvent_ = function tssTrackEvent_(name, params = {}) {
-  if (!window.__tssAnalyticsLoaded || typeof window.gtag !== 'function') return;
-  const safe = {};
-  ['page_path','service_route','cta_location','opportunity_key'].forEach((key) => {
-    if (params[key] !== undefined && params[key] !== null) safe[key] = String(params[key]).slice(0, 120);
+// These are site-entry clicks only, not completed enquiries or registrations.
+// Use constant route labels, never query strings, link text, form values or arbitrary data.
+(() => {
+  const names = new Set(['discuss_business_click', 'express_interest_click', 'join_network_click']);
+  const serviceRoutes = Object.freeze({
+    'Customer Development': 'customer-development', 'Market Entry': 'market-entry',
+    'Partner Search': 'partner-search', 'Commercial Readiness': 'commercial-readiness',
+    'Business Systems': 'business-systems'
   });
-  window.gtag('event', name, safe);
-};
-
-document.addEventListener('click', (event) => {
-  const target = event.target.closest('[data-tss-event]');
-  if (!target) return;
-  window.tssTrackEvent_(target.dataset.tssEvent, {
-    page_path: window.location.pathname,
-    service_route: target.dataset.serviceRoute || '',
-    cta_location: target.dataset.ctaLocation || '',
-    opportunity_key: target.dataset.opportunityKey || ''
+  const locations = new Set(['header','footer','body','opportunities']);
+  const send = (name, {service_route, cta_location} = {}) => {
+    if (!window.__tssAnalyticsLoaded || window['ga-disable-G-EEB0TW6TB8'] !== false ||
+        typeof window.gtag !== 'function' || !names.has(name)) return;
+    const safe = {};
+    if (Object.values(serviceRoutes).includes(service_route)) safe.service_route = service_route;
+    if (locations.has(cta_location)) safe.cta_location = cta_location;
+    // gtag has the query-free page_location set by the consent module.
+    window.gtag('event', name, safe);
+  };
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor) return;
+    let destination;
+    try { destination = new URL(anchor.href, location.href); } catch (_) { return; }
+    if (destination.origin !== location.origin) return;
+    const route = destination.pathname;
+    let name = route === '/contact.html' ? 'discuss_business_click' :
+      route === '/join-network.html' ? 'join_network_click' : '';
+    if (anchor.dataset.tssEvent === 'express_interest_click' && route === '/contact.html') name = 'express_interest_click';
+    if (!name) return;
+    const label = destination.searchParams.get('service');
+    const service = Object.hasOwn(serviceRoutes, label) ? serviceRoutes[label] : undefined;
+    const area = anchor.closest('header') ? 'header' : anchor.closest('footer') ? 'footer' : 'body';
+    send(name, {service_route: service, cta_location: area});
   });
-});
+})();
 
 // Social links in the footer across all site pages.
 (() => {
