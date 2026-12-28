@@ -23,12 +23,14 @@
       window.gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
       window.gtag('js', new Date());
       window.gtag('config', id, {
+        send_page_view: false,
         anonymize_ip: true,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
         page_location: location.origin + location.pathname,
         page_referrer: referrer
       });
+      window.gtag('event', 'page_view', {page_location: location.origin + location.pathname, page_referrer: referrer});
       configured = true;
     }
     window.__tssAnalyticsLoaded = true;
@@ -129,8 +131,11 @@
   notice.querySelector('.tss-consent-close').addEventListener('click', () => close(true));
   notice.addEventListener('keydown', e => { if (e.key === 'Escape' && openedFromSettings) close(true); });
   window.addEventListener('storage', e => {
-    if (e.key !== key || (e.newValue !== 'accepted' && e.newValue !== 'rejected') || choice === e.newValue) return;
-    apply(e.newValue, false);
+    // A removed key or clear() withdraws the existing consent in other open tabs.
+    if (e.key !== null && e.key !== key) return;
+    const next = e.newValue === 'accepted' ? 'accepted' : 'rejected';
+    if (choice === next) return;
+    apply(next, false);
   });
   if (choice === 'accepted') loadAnalytics();
   else if (choice !== 'rejected') show(false);
