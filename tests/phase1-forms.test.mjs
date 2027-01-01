@@ -17,3 +17,18 @@ test('separate exact HTTPS respondent links, topic prefill only on contact',()=>
 test('property topic passed verbatim and no external request from adapter',()=>{const {els}=fixture({contact:validContact,network:validNetwork,contactTopicEntry:'entry.12345'},'Kiti Residential Development');assert.equal(new URL(els['tss-load-contact'].href).searchParams.get('entry.12345'),'Kiti Residential Development');assert.doesNotMatch(source,/\bfetch\(|XMLHttpRequest|localStorage|sessionStorage|\.submit\(/)});
 test('unexpected sources and edit URLs rejected',()=>{for(const u of ['http://docs.google.com/forms/d/e/FOO/viewform','https://evil.example/forms/d/e/BAR/viewform','https://docs.google.com/forms/d/FORM/edit','https://docs.google.com/forms/d/e/A/viewform?key=foo','https://docs.google.com/forms/d/e/BAR/viewform#edit']){const {els}=fixture({contact:u,network:u,contactTopicEntry:'entry.1'});assert.equal(els['tss-load-contact'].hidden,true);assert.equal(els['network-load'].hidden,true)}});
 test('legacy CRM transport disabled at contact page only',()=>{const contact=fs.readFileSync('contact.html','utf8');const network=fs.readFileSync('join-network.html','utf8');assert.match(contact,/phase1-forms\.js/);assert.match(network,/phase1-forms\.js/);assert.doesNotMatch(contact+network,/data-portal-id|data-form-id|<form\b|\.hsforms\./i);assert.match(contact,/Kiti Residential Development/);assert.match(network,/only after both sides agree/);});
+
+test('network fallback has the exact approved responder link only when scripts are disabled',()=>{
+ const html=fs.readFileSync('join-network.html','utf8');
+ const url=source.match(/network:'([^']+)'/)[1];
+ const fallback=html.match(/<noscript>([\s\S]*?)<\/noscript>/i)?.[1];
+ assert.ok(fallback);
+ assert.ok(fallback.includes('href="'+url+'"'));
+ assert.match(fallback,/id="network-noscript-link"/);
+ assert.match(fallback,/target="_blank" rel="noopener noreferrer"/);
+ assert.doesNotMatch(fallback,/<(?:iframe|img|script|link|form|object|embed|meta)\b|\b(?:src|srcset)\s*=|\bon\w+\s*=/i);
+ assert.equal(html.split(url).length,2);
+ assert.match(html,/If the registration button does not load, <a href="\/contact\.html">contact TSS for assistance<\/a>/);
+ assert.doesNotMatch(html,/Network registration is not yet open/);
+ assert.match(html,/<a id="network-load" class="btn dark" hidden target="_blank" rel="noopener noreferrer">/);
+});
